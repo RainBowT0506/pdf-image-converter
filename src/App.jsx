@@ -251,13 +251,17 @@ export default function App() {
             const link = document.createElement('a');
             link.href = fileItem.images[0].dataUrl;
             link.download = `${baseName}.png`;
+            document.body.appendChild(link);
             link.click();
+            document.body.removeChild(link);
             showToast(`下載「${baseName}.png」`, 'success');
         } else if (fileItem.zipBlob) {
             const link = document.createElement('a');
             link.href = URL.createObjectURL(fileItem.zipBlob);
             link.download = `${baseName}.zip`;
+            document.body.appendChild(link);
             link.click();
+            document.body.removeChild(link);
             showToast(`下載「${baseName}.zip」`, 'success');
             setTimeout(() => URL.revokeObjectURL(link.href), 100);
         }
@@ -268,53 +272,63 @@ export default function App() {
         const link = document.createElement('a');
         link.href = pageObj.dataUrl;
         link.download = `${baseName}_第${pageObj.pageNum}頁.png`;
+        document.body.appendChild(link);
         link.click();
+        document.body.removeChild(link);
         showToast(`下載「${baseName}_第${pageObj.pageNum}頁.png」`, 'success');
     };
 
     const handleDownloadAllAsZip = async () => {
-        const completedFiles = files.filter(f => f.status === 'completed' && f.images.length > 0);
-        if (completedFiles.length === 0) {
-            showToast('沒有已完成轉換的檔案', 'info');
-            return;
-        }
-
-        showToast('正在打包所有檔案，請稍候...', 'info');
-
-        const zip = new JSZip();
-
-        completedFiles.forEach(fileItem => {
-            const folderName = fileItem.name.replace(/\.[^/.]+$/, "");
-
-            if (fileItem.images.length === 1) {
-                const base64Data = fileItem.images[0].dataUrl.split(',')[1];
-                zip.file(`${folderName}.png`, base64Data, { base64: true });
-            } else {
-                const folder = zip.folder(folderName);
-                fileItem.images.forEach(img => {
-                    const base64Data = img.dataUrl.split(',')[1];
-                    folder.file(`${folderName}_第${img.pageNum}頁.png`, base64Data, { base64: true });
-                });
+        try {
+            const completedFiles = files.filter(f => f.status === 'completed' && f.images.length > 0);
+            if (completedFiles.length === 0) {
+                showToast('沒有已完成轉換的檔案', 'info');
+                return;
             }
-        });
 
-        const finalBlob = await zip.generateAsync({ type: 'blob' });
-        const link = document.createElement('a');
-        link.href = URL.createObjectURL(finalBlob);
-        
-        const now = new Date();
-        const y = now.getFullYear();
-        const m = String(now.getMonth() + 1).padStart(2, '0');
-        const d = String(now.getDate()).padStart(2, '0');
-        const h = String(now.getHours()).padStart(2, '0');
-        const min = String(now.getMinutes()).padStart(2, '0');
-        const dateStr = `${y}${m}${d}_${h}${min}`;
+            showToast('正在打包所有檔案，請稍候...', 'info');
 
-        link.download = `PDF_轉換圖片打包_${dateStr}.zip`;
-        link.click();
+            const zip = new JSZip();
 
-        showToast('所有圖片已打包下載！', 'success');
-        setTimeout(() => URL.revokeObjectURL(link.href), 100);
+            completedFiles.forEach(fileItem => {
+                const folderName = fileItem.name.replace(/\.[^/.]+$/, "");
+
+                if (fileItem.images.length === 1) {
+                    const base64Data = fileItem.images[0].dataUrl.split(',')[1];
+                    zip.file(`${folderName}.png`, base64Data, { base64: true });
+                } else {
+                    const folder = zip.folder(folderName);
+                    fileItem.images.forEach(img => {
+                        const base64Data = img.dataUrl.split(',')[1];
+                        folder.file(`${folderName}_第${img.pageNum}頁.png`, base64Data, { base64: true });
+                    });
+                }
+            });
+
+            const finalBlob = await zip.generateAsync({ type: 'blob' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(finalBlob);
+            
+            const now = new Date();
+            const y = now.getFullYear();
+            const m = String(now.getMonth() + 1).padStart(2, '0');
+            const d = String(now.getDate()).padStart(2, '0');
+            const h = String(now.getHours()).padStart(2, '0');
+            const min = String(now.getMinutes()).padStart(2, '0');
+            const dateStr = `${y}${m}${d}_${h}${min}`;
+
+            link.download = `PDF_轉換圖片打包_${dateStr}.zip`;
+            
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            showToast('所有圖片已打包下載！', 'success');
+            setTimeout(() => URL.revokeObjectURL(link.href), 100);
+        } catch (error) {
+            console.error(error);
+            showToast(`打包下載失敗: ${error.message || error}`, 'error');
+        }
     };
 
     // Check if all files are complete
