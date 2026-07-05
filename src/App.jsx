@@ -350,9 +350,9 @@ export default function App() {
                         <button className="btn btn-primary btn-sm" onClick={handleConvertAll} disabled={isProcessing}>
                             全部轉換
                         </button>
-                        {allCompleted && (
+                        {completedCount > 0 && (
                             <button className="btn btn-primary btn-sm" onClick={handleDownloadAllAsZip}>
-                                打包下載全部 (.zip)
+                                打包下載全部已完成 ({completedCount}) (.zip)
                             </button>
                         )}
                     </div>
