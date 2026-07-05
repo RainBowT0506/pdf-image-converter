@@ -1,5 +1,5 @@
 /* ==========================================
-   PDF to Image Converter - Custom CSS
+   PDF to Image Converter - React CSS
    Theme: Modern Cyber Dark & Glassmorphism
    ========================================== */
 
@@ -37,21 +37,12 @@
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* Reset and Base Styles */
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-}
-
 body {
     font-family: var(--font-sans);
     background: linear-gradient(135deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
     background-attachment: fixed;
     color: var(--text-primary);
     min-height: 100vh;
-    display: flex;
-    flex-direction: column;
     overflow-x: hidden;
     line-height: 1.5;
 }
@@ -82,6 +73,8 @@ body {
     padding: 0 24px;
     width: 100%;
     flex: 1;
+    display: flex;
+    flex-direction: column;
 }
 
 /* Header Area */
@@ -192,7 +185,7 @@ header p {
     font-size: 0.9rem;
 }
 
-/* Global Control Panel (Appears when files are in the list) */
+/* Global Control Panel */
 .global-actions {
     margin-top: 24px;
     display: flex;
@@ -206,11 +199,13 @@ header p {
     opacity: 0;
     transform: translateY(10px);
     transition: var(--transition-smooth);
+    pointer-events: none;
 }
 
 .global-actions.show {
     opacity: 1;
     transform: translateY(0);
+    pointer-events: auto;
 }
 
 .actions-left {
@@ -246,12 +241,12 @@ header p {
     box-shadow: 0 4px 12px var(--primary-glow);
 }
 
-.btn-primary:hover {
+.btn-primary:hover:not(:disabled) {
     box-shadow: 0 6px 20px var(--primary-glow);
     transform: translateY(-2px);
 }
 
-.btn-primary:active {
+.btn-primary:active:not(:disabled) {
     transform: translateY(0);
 }
 
@@ -261,7 +256,7 @@ header p {
     border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.btn-secondary:hover {
+.btn-secondary:hover:not(:disabled) {
     background: rgba(255, 255, 255, 0.15);
     transform: translateY(-2px);
 }
@@ -272,7 +267,7 @@ header p {
     border: 1px solid rgba(239, 68, 68, 0.2);
 }
 
-.btn-danger:hover {
+.btn-danger:hover:not(:disabled) {
     background: rgba(239, 68, 68, 0.2);
     color: #fff;
     transform: translateY(-2px);
@@ -285,7 +280,7 @@ header p {
 }
 
 .btn:disabled {
-    opacity: 0.5;
+    opacity: 0.4;
     cursor: not-allowed;
     transform: none !important;
     box-shadow: none !important;
@@ -345,6 +340,7 @@ header p {
 .file-name-meta {
     display: flex;
     flex-direction: column;
+    text-align: left;
 }
 
 .file-name {
@@ -589,15 +585,11 @@ header p {
     }
 }
 
-.toast.toast-out {
-    transform: translateY(-20px);
-    opacity: 0;
-}
-
 .toast-content {
     flex: 1;
     font-size: 0.85rem;
     font-weight: 500;
+    text-align: left;
 }
 
 .toast-close {
@@ -605,7 +597,8 @@ header p {
     border: none;
     color: var(--text-muted);
     cursor: pointer;
-    font-size: 0.9rem;
+    font-size: 1.2rem;
+    line-height: 1;
 }
 
 .toast-close:hover {
@@ -621,23 +614,13 @@ footer {
     margin-top: auto;
 }
 
-footer a {
-    color: var(--text-secondary);
-    text-decoration: none;
-    transition: var(--transition-smooth);
-}
-
-footer a:hover {
-    color: var(--primary-color);
-}
-
-/* Toggle Preview Button Specifics */
+/* Toggle Preview Button */
 .btn-toggle-preview {
     background: transparent;
     border: none;
     color: var(--text-secondary);
     cursor: pointer;
-    display: flex;
+    display: inline-flex;
     align-items: center;
     gap: 4px;
     font-size: 0.85rem;
@@ -647,16 +630,16 @@ footer a:hover {
     border-radius: 8px;
 }
 
-.btn-toggle-preview:hover {
+.btn-toggle-preview:hover:not(:disabled) {
     color: #fff;
     background: rgba(255, 255, 255, 0.05);
 }
 
-.btn-toggle-preview i {
+.btn-toggle-preview svg {
     transition: transform 0.3s ease;
 }
 
-.btn-toggle-preview.expanded i {
+.btn-toggle-preview.expanded svg {
     transform: rotate(180deg);
 }
 

@@ -1,83 +1,14 @@
-<!DOCTYPE html>
-<html lang="zh-TW">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PDF to Image Converter | 現代化純前端 PDF 轉圖片工具</title>
-    <meta name="description" content="一個免上傳、安全、快速的純前端 PDF 轉圖片工具。支援多檔案同時上傳、進度條顯示與 ZIP 打包下載。">
-    <!-- Custom CSS -->
-    <link rel="stylesheet" href="styles.css">
-    
-    <!-- PDF.js CDN -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
-    <!-- JSZip CDN -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-    <!-- Lucide Icons CDN -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-</head>
-<body>
-    <div class="container">
-        <!-- Header -->
-        <header>
-            <div class="logo-container">
-                <div class="logo-icon">
-                    <i data-lucide="file-image" style="width: 24px; height: 24px;"></i>
-                </div>
-            </div>
-            <h1>PDF 轉圖片工具</h1>
-            <p>純瀏覽器端安全轉換，檔案不傳送至伺服器，保障隱私</p>
-        </header>
-
-        <!-- Main Card -->
-        <main class="glass-card">
-            <!-- Upload Drop Zone -->
-            <div class="upload-zone" id="drop-zone">
-                <input type="file" id="file-input" accept="application/pdf" multiple>
-                <div class="upload-icon-wrapper">
-                    <i data-lucide="upload-cloud" style="width: 32px; height: 32px;"></i>
-                </div>
-                <h3>拖曳 PDF 檔案至此處</h3>
-                <p>或者點擊此區域瀏覽並選擇多個 PDF 檔案</p>
-            </div>
-
-            <!-- Global Actions Bar -->
-            <div class="global-actions" id="global-actions">
-                <div class="actions-left">
-                    <span id="file-count-summary">已選擇 0 個檔案</span>
-                </div>
-                <div class="actions-right">
-                    <button class="btn btn-secondary btn-sm" id="btn-clear-all">
-                        <i data-lucide="trash-2" style="width: 14px; height: 14px;"></i>
-                        清除全部
-                    </button>
-                    <button class="btn btn-primary btn-sm" id="btn-convert-all">
-                        <i data-lucide="play" style="width: 14px; height: 14px;"></i>
-                        全部轉換
-                    </button>
-                    <button class="btn btn-primary btn-sm" id="btn-download-all-zip" style="display: none;">
-                        <i data-lucide="archive" style="width: 14px; height: 14px;"></i>
-                        打包下載全部 (.zip)
-                    </button>
-                </div>
-            </div>
-
-            <!-- File List -->
-            <div class="file-list-container" id="file-list">
-                <!-- Dynamic File Cards will be injected here by app.js -->
-            </div>
-        </main>
-
-        <!-- Footer -->
-        <footer>
-            <p>Made with ❤️ &nbsp;|&nbsp; 完全在您的瀏覽器中運行</p>
-        </footer>
-    </div>
-
-    <!-- Toast Notifications Container -->
-    <div class="toast-container" id="toast-container"></div>
-
-    <!-- Application Script -->
-    <script src="app.js"></script>
-</body>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="一個免上傳、安全、快速的純前端 PDF 轉圖片工具。支援多檔案同時上傳、進度條顯示與 ZIP 打包下載。" />
+    <title>PDF 轉圖片工具 | 純瀏覽器安全轉換</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
 </html>
