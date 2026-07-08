@@ -16,6 +16,9 @@ export default function App() {
     const [files, setFiles] = useState([]);
     const [toasts, setToasts] = useState([]);
     const [isProcessing, setIsProcessing] = useState(false);
+    const [isPackaging, setIsPackaging] = useState(false);
+    const [packagingProgress, setPackagingProgress] = useState(0);
+    const [packagingStatus, setPackagingStatus] = useState('');
     
     // Use ref to keep track of the latest files state for the background processor
     const filesRef = useRef([]);
@@ -101,20 +104,8 @@ export default function App() {
                 });
             }
 
-            // Generate ZIP if multi-page
-            let zipBlob = null;
-            if (tempImages.length > 1) {
-                const zip = new JSZip();
-                tempImages.forEach(img => {
-                    const base64Data = img.dataUrl.split(',')[1];
-                    zip.file(`${baseName}_第${img.pageNum}頁.png`, base64Data, { base64: true });
-                });
-                zipBlob = await zip.generateAsync({ type: 'blob' });
-            }
-
             updateFileState(nextFile.id, {
-                status: 'completed',
-                zipBlob
+                status: 'completed'
             });
             showToast(`「${nextFile.name}」轉換完成！`, 'success');
 
@@ -242,7 +233,7 @@ export default function App() {
         }
     };
 
-    const handleDownloadFile = (fileItem) => {
+    const handleDownloadFile = async (fileItem) => {
         const baseName = fileItem.name.replace(/\.[^/.]+$/, "");
 
         if (fileItem.images.length === 0) return;
@@ -255,15 +246,41 @@ export default function App() {
             link.click();
             document.body.removeChild(link);
             showToast(`下載「${baseName}.png」`, 'success');
-        } else if (fileItem.zipBlob) {
-            const link = document.createElement('a');
-            link.href = URL.createObjectURL(fileItem.zipBlob);
-            link.download = `${baseName}.zip`;
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            showToast(`下載「${baseName}.zip」`, 'success');
-            setTimeout(() => URL.revokeObjectURL(link.href), 100);
+        } else {
+            try {
+                setIsPackaging(true);
+                setPackagingProgress(0);
+                setPackagingStatus(`正在打包「${fileItem.name}」...`);
+
+                const zip = new JSZip();
+                fileItem.images.forEach(img => {
+                    const base64Data = img.dataUrl.split(',')[1];
+                    zip.file(`${baseName}_第${img.pageNum}頁.png`, base64Data, { base64: true });
+                });
+
+                const zipBlob = await zip.generateAsync({ type: 'blob' }, (metadata) => {
+                    setPackagingProgress(Math.round(metadata.percent));
+                    if (metadata.currentFile) {
+                        setPackagingStatus(`正在封裝: ${metadata.currentFile}`);
+                    } else {
+                        setPackagingStatus(`正在生成壓縮檔: ${Math.round(metadata.percent)}%`);
+                    }
+                });
+
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(zipBlob);
+                link.download = `${baseName}.zip`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                showToast(`下載「${baseName}.zip」`, 'success');
+                setTimeout(() => URL.revokeObjectURL(link.href), 100);
+            } catch (error) {
+                console.error(error);
+                showToast(`打包下載「${fileItem.name}」失敗: ${error.message || error}`, 'error');
+            } finally {
+                setIsPackaging(false);
+            }
         }
     };
 
@@ -286,7 +303,9 @@ export default function App() {
                 return;
             }
 
-            showToast('正在打包所有檔案，請稍候...', 'info');
+            setIsPackaging(true);
+            setPackagingProgress(0);
+            setPackagingStatus('正在初始化壓縮打包作業...');
 
             const zip = new JSZip();
 
@@ -305,7 +324,15 @@ export default function App() {
                 }
             });
 
-            const finalBlob = await zip.generateAsync({ type: 'blob' });
+            const finalBlob = await zip.generateAsync({ type: 'blob' }, (metadata) => {
+                setPackagingProgress(Math.round(metadata.percent));
+                if (metadata.currentFile) {
+                    setPackagingStatus(`正在封裝: ${metadata.currentFile}`);
+                } else {
+                    setPackagingStatus(`正在生成壓縮檔: ${Math.round(metadata.percent)}%`);
+                }
+            });
+
             const link = document.createElement('a');
             link.href = URL.createObjectURL(finalBlob);
             
@@ -328,6 +355,8 @@ export default function App() {
         } catch (error) {
             console.error(error);
             showToast(`打包下載失敗: ${error.message || error}`, 'error');
+        } finally {
+            setIsPackaging(false);
         }
     };
 
@@ -401,6 +430,31 @@ export default function App() {
                     />
                 ))}
             </div>
+
+            {/* Packaging Progress Overlay */}
+            {isPackaging && (
+                <div className="packaging-overlay">
+                    <div className="packaging-card">
+                        <div className="packaging-icon-box">
+                            <Archive size={32} />
+                        </div>
+                        <h2>正在打包壓縮檔...</h2>
+                        <p>{packagingStatus}</p>
+                        
+                        <div className="packaging-progress-info">
+                            <span>打包進度</span>
+                            <span className="packaging-percent">{packagingProgress}%</span>
+                        </div>
+                        
+                        <div className="packaging-bar-container">
+                            <div 
+                                className="packaging-bar" 
+                                style={{ width: `${packagingProgress}%` }}
+                            ></div>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }
