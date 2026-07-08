@@ -57,7 +57,7 @@ export default function App() {
 
         try {
             const loadingTask = pdfjsLib.getDocument({
-                data: nextFile.arrayBuffer,
+                data: nextFile.arrayBuffer.slice(0),
                 verbosity: 0
             });
 
