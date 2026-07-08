@@ -19,6 +19,7 @@ export default function App() {
     const [isPackaging, setIsPackaging] = useState(false);
     const [packagingProgress, setPackagingProgress] = useState(0);
     const [packagingStatus, setPackagingStatus] = useState('');
+    const [includeOriginalPdf, setIncludeOriginalPdf] = useState(false);
     
     // Use ref to keep track of the latest files state for the background processor
     const filesRef = useRef([]);
@@ -238,7 +239,7 @@ export default function App() {
 
         if (fileItem.images.length === 0) return;
 
-        if (fileItem.images.length === 1) {
+        if (fileItem.images.length === 1 && !includeOriginalPdf) {
             const link = document.createElement('a');
             link.href = fileItem.images[0].dataUrl;
             link.download = `${baseName}.png`;
@@ -253,10 +254,20 @@ export default function App() {
                 setPackagingStatus(`正在打包「${fileItem.name}」...`);
 
                 const zip = new JSZip();
+                
+                // Add images
                 fileItem.images.forEach(img => {
+                    const imgName = fileItem.images.length === 1
+                        ? `${baseName}.png`
+                        : `${baseName}_第${img.pageNum}頁.png`;
                     const base64Data = img.dataUrl.split(',')[1];
-                    zip.file(`${baseName}_第${img.pageNum}頁.png`, base64Data, { base64: true });
+                    zip.file(imgName, base64Data, { base64: true });
                 });
+
+                // Add original PDF file
+                if (includeOriginalPdf && fileItem.file) {
+                    zip.file(fileItem.name, fileItem.file);
+                }
 
                 const zipBlob = await zip.generateAsync({ type: 'blob' }, (metadata) => {
                     setPackagingProgress(Math.round(metadata.percent));
@@ -312,15 +323,25 @@ export default function App() {
             completedFiles.forEach(fileItem => {
                 const folderName = fileItem.name.replace(/\.[^/.]+$/, "");
 
-                if (fileItem.images.length === 1) {
+                if (fileItem.images.length === 1 && !includeOriginalPdf) {
                     const base64Data = fileItem.images[0].dataUrl.split(',')[1];
                     zip.file(`${folderName}.png`, base64Data, { base64: true });
                 } else {
                     const folder = zip.folder(folderName);
+                    
+                    // Add images
                     fileItem.images.forEach(img => {
+                        const imgName = fileItem.images.length === 1
+                            ? `${folderName}.png`
+                            : `${folderName}_第${img.pageNum}頁.png`;
                         const base64Data = img.dataUrl.split(',')[1];
-                        folder.file(`${folderName}_第${img.pageNum}頁.png`, base64Data, { base64: true });
+                        folder.file(imgName, base64Data, { base64: true });
                     });
+
+                    // Add original PDF file
+                    if (includeOriginalPdf && fileItem.file) {
+                        folder.file(fileItem.name, fileItem.file);
+                    }
                 }
             });
 
@@ -384,7 +405,15 @@ export default function App() {
                 {/* Global Actions */}
                 <div className={`global-actions ${files.length > 0 ? 'show' : ''}`}>
                     <div className="actions-left">
-                        <span>已選擇 {files.length} 個檔案</span>
+                        <span className="files-selected-count">已選擇 {files.length} 個檔案</span>
+                        <label className="checkbox-label">
+                            <input 
+                                type="checkbox" 
+                                checked={includeOriginalPdf} 
+                                onChange={(e) => setIncludeOriginalPdf(e.target.checked)} 
+                            />
+                            <span>下載 ZIP 時附上 PDF 原檔</span>
+                        </label>
                     </div>
                     <div className="actions-right">
                         <button className="btn btn-secondary btn-sm" onClick={handleClearAll}>
@@ -407,6 +436,7 @@ export default function App() {
                         <FileCard 
                             key={fileItem.id}
                             fileItem={fileItem}
+                            includeOriginalPdf={includeOriginalPdf}
                             onDelete={handleDeleteFile}
                             onDownload={handleDownloadFile}
                             onDownloadPage={handleDownloadPage}

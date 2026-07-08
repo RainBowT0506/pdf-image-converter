@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { FileText, ChevronDown, Download, Trash2, Check, Archive, X } from 'lucide-react';
 import PreviewPanel from './PreviewPanel';
 
-export default function FileCard({ fileItem, onDelete, onDownload, onDownloadPage }) {
+export default function FileCard({ fileItem, includeOriginalPdf, onDelete, onDownload, onDownloadPage }) {
     const [isExpanded, setIsExpanded] = useState(false);
 
     // Format bytes helper
@@ -81,7 +81,7 @@ export default function FileCard({ fileItem, onDelete, onDownload, onDownloadPag
                                 className="btn btn-secondary btn-sm"
                                 onClick={() => onDownload(fileItem)}
                             >
-                                {fileItem.images.length > 1 ? (
+                                {fileItem.images.length > 1 || includeOriginalPdf ? (
                                     <>
                                         <Archive size={14} />
                                         下載 ZIP
